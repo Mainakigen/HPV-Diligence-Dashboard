@@ -1,0 +1,3404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HPV Market Diligence Dashboard</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0f1923;
+      --paper: #f4efe6;
+      --cream: #eae4d6;
+      --surface: #ffffff;
+      --teal: #1a6b6b;
+      --teal-lt: #2a9494;
+      --teal-pale: #d0eae8;
+      --amber: #c9650a;
+      --amber-lt: #e8820d;
+      --amber-pale: #fde8cd;
+      --red: #b82c2c;
+      --red-pale: #f8d7da;
+      --green: #2a6b3a;
+      --green-pale: #d4edda;
+      --muted: #6b6055;
+      --border: #d4cdbf;
+      --shadow: 0 2px 12px rgba(15, 25, 35, .07);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.5
+    }
+
+    /* ─── STICKY SHELL ─── */
+    .shell {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--ink);
+      box-shadow: 0 2px 16px rgba(0, 0, 0, .25)
+    }
+
+    /* Top bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 60px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08)
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--teal);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px
+    }
+
+    .brand-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 17px;
+      color: #fff
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: rgba(255, 255, 255, .4);
+      letter-spacing: 2px;
+      text-transform: uppercase
+    }
+
+    /* Country filter */
+    .cf {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .cf-lbl {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .4);
+      margin-right: 4px
+    }
+
+    .cbtn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 16px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, .15);
+      background: transparent;
+      color: rgba(255, 255, 255, .55);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      cursor: pointer;
+      transition: all .18s
+    }
+
+    .cbtn:hover {
+      border-color: rgba(255, 255, 255, .35);
+      color: #fff
+    }
+
+    .cbtn.czmb {
+      background: rgba(26, 107, 107, .25);
+      border-color: var(--teal-lt);
+      color: #fff
+    }
+
+    .cbtn.czwe {
+      background: rgba(201, 101, 10, .25);
+      border-color: var(--amber-lt);
+      color: #fff
+    }
+
+    .cdot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .dzmb {
+      background: var(--teal-lt)
+    }
+
+    .dzwe {
+      background: var(--amber-lt)
+    }
+
+    .add-btn {
+      padding: 7px 14px;
+      border-radius: 3px;
+      border: 1px dashed rgba(255, 255, 255, .2);
+      background: transparent;
+      color: rgba(255, 255, 255, .3);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      cursor: default
+    }
+
+    /* Section tabs */
+    .stabs {
+      display: flex;
+      padding: 0 40px;
+      overflow-x: auto;
+      scrollbar-width: none
+    }
+
+    .stabs::-webkit-scrollbar {
+      display: none
+    }
+
+    .stab {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 13px 20px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, .38);
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .18s
+    }
+
+    .stab:hover {
+      color: rgba(255, 255, 255, .7)
+    }
+
+    .stab.active {
+      color: #fff;
+      border-bottom-color: var(--teal-lt)
+    }
+
+    .stab.soon {
+      opacity: .45;
+      cursor: not-allowed
+    }
+
+    .stab.soon:hover {
+      color: rgba(255, 255, 255, .38)
+    }
+
+    .snum {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      flex-shrink: 0
+    }
+
+    .stab.active .snum {
+      background: var(--teal)
+    }
+
+    .sbadge {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, .1);
+      padding: 2px 5px;
+      border-radius: 2px;
+      color: rgba(255, 255, 255, .4)
+    }
+
+    /* ─── COUNTRY BANNER ─── */
+    .cbanner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 13px 40px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border)
+    }
+
+    .cb-flag {
+      font-size: 22px
+    }
+
+    .cb-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 17px;
+      color: var(--ink)
+    }
+
+    .cb-meta {
+      font-size: 11.5px;
+      color: var(--muted)
+    }
+
+    .cb-chips {
+      display: flex;
+      gap: 7px;
+      margin-left: auto;
+      flex-wrap: wrap
+    }
+
+    .cchip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 2px;
+      background: var(--cream);
+      color: var(--muted);
+      border: 1px solid var(--border)
+    }
+
+    .cchip.t {
+      background: var(--teal-pale);
+      color: var(--teal);
+      border-color: rgba(26, 107, 107, .2)
+    }
+
+    .cchip.a {
+      background: var(--amber-pale);
+      color: var(--amber);
+      border-color: rgba(201, 101, 10, .2)
+    }
+
+    .cchip.r {
+      background: var(--red-pale);
+      color: var(--red);
+      border-color: rgba(184, 44, 44, .2)
+    }
+
+    /* ─── COUNTRY VISIBILITY (CSS-driven) ─── */
+    .czmb,
+    .czwe {
+      display: none
+    }
+
+    body.country-zmb .czmb {
+      display: block
+    }
+
+    body.country-zwe .czwe {
+      display: block
+    }
+
+    .czmb.flex,
+    .czwe.flex {
+      display: none
+    }
+
+    body.country-zmb .czmb.flex {
+      display: flex
+    }
+
+    body.country-zwe .czwe.flex {
+      display: flex
+    }
+
+    .czmb.grid,
+    .czwe.grid {
+      display: none
+    }
+
+    body.country-zmb .czmb.grid {
+      display: grid
+    }
+
+    body.country-zwe .czwe.grid {
+      display: grid
+    }
+
+    /* ─── CONTENT AREA ─── */
+    .wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 32px 40px 60px
+    }
+
+    .panel {
+      display: none
+    }
+
+    .panel.active {
+      display: block;
+      animation: panIn .25s ease
+    }
+
+    @keyframes panIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* ─── GRIDS ─── */
+    .g2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px
+    }
+
+    .g3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px
+    }
+
+    .g4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px
+    }
+
+    .g12 {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 20px
+    }
+
+    .mb16 {
+      margin-bottom: 16px
+    }
+
+    .mb24 {
+      margin-bottom: 24px
+    }
+
+    .mb32 {
+      margin-bottom: 32px
+    }
+
+    /* ─── SECTION HEADER ─── */
+    .sec-hd {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--cream)
+    }
+
+    .sec-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 24px;
+      color: var(--ink);
+      line-height: 1.2
+    }
+
+    .sec-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.5
+    }
+
+    .sec-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      background: var(--teal);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-left: 16px
+    }
+
+    /* ─── NARRATIVE ─── */
+    .narrative {
+      background: var(--ink);
+      color: rgba(255, 255, 255, .82);
+      border-radius: 4px;
+      padding: 18px 24px;
+      margin-bottom: 28px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      border-left: 4px solid var(--teal-lt)
+    }
+
+    .narrative.am {
+      border-left-color: var(--amber-lt)
+    }
+
+    .narrative strong {
+      color: var(--amber-lt);
+      font-weight: 600
+    }
+
+    /* ─── CARD ─── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 22px;
+      box-shadow: var(--shadow)
+    }
+
+    .ctitle {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px
+    }
+
+    /* ─── STAT CARD ─── */
+    .scard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow)
+    }
+
+    .snum {
+      font-family: 'DM Serif Display', serif;
+      font-size: 40px;
+      line-height: 1;
+      color: var(--ink)
+    }
+
+    .snum.t {
+      color: var(--teal)
+    }
+
+    .snum.a {
+      color: var(--amber)
+    }
+
+    .snum.r {
+      color: var(--red)
+    }
+
+    .sunit {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 6px
+    }
+
+    .snote {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.3
+    }
+
+    /* ─── BAR CHART ─── */
+    .blist {
+      display: flex;
+      flex-direction: column;
+      gap: 9px
+    }
+
+    .brow {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .blbl {
+      font-size: 12px;
+      color: var(--ink);
+      width: 175px;
+      flex-shrink: 0;
+      line-height: 1.3
+    }
+
+    .blbl.sm {
+      width: 135px
+    }
+
+    .btrack {
+      flex: 1;
+      height: 24px;
+      background: var(--cream);
+      border-radius: 3px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .bfill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      padding-left: 8px
+    }
+
+    .bfill span {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap
+    }
+
+    .bt {
+      background: var(--teal)
+    }
+
+    .ba {
+      background: var(--amber)
+    }
+
+    .br {
+      background: var(--red)
+    }
+
+    .bg {
+      background: var(--green)
+    }
+
+    .bk {
+      background: var(--ink)
+    }
+
+    .bm {
+      background: #aaa
+    }
+
+    .bct {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      width: 28px;
+      text-align: right;
+      flex-shrink: 0
+    }
+
+    /* ─── PILLS ─── */
+    .pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 2px;
+      white-space: nowrap
+    }
+
+    .py {
+      background: var(--green-pale);
+      color: #1a5c2a
+    }
+
+    .pn {
+      background: var(--red-pale);
+      color: #8b1a1a
+    }
+
+    .pp {
+      background: #fff3cd;
+      color: #6b4c0a
+    }
+
+    .pna {
+      background: var(--cream);
+      color: var(--muted)
+    }
+
+    .pt {
+      background: var(--teal-pale);
+      color: #0f4040
+    }
+
+    .pa {
+      background: var(--amber-pale);
+      color: #6b3500
+    }
+
+    /* Country badge */
+    .cb {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 2px
+    }
+
+    .zbmb {
+      background: rgba(26, 107, 107, .12);
+      color: var(--teal);
+      border: 1px solid rgba(26, 107, 107, .25)
+    }
+
+    .zbwe {
+      background: rgba(201, 101, 10, .12);
+      color: var(--amber);
+      border: 1px solid rgba(201, 101, 10, .25)
+    }
+
+    /* ─── TABLE ─── */
+    .tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px
+    }
+
+    .tbl th {
+      text-align: left;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 9px 14px;
+      border-bottom: 2px solid var(--border)
+    }
+
+    .tbl th.cc {
+      text-align: center
+    }
+
+    .tbl td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--cream);
+      vertical-align: middle;
+      line-height: 1.4
+    }
+
+    .tbl tr:last-child td {
+      border-bottom: none
+    }
+
+    .tbl td.q {
+      font-weight: 500;
+      color: var(--ink)
+    }
+
+    .tbl td.cc {
+      text-align: center
+    }
+
+    /* ─── ICON LIST ─── */
+    .il {
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .ii {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink)
+    }
+
+    .ico {
+      font-size: 14px;
+      flex-shrink: 0;
+      margin-top: 1px
+    }
+
+    /* ─── QUOTE ─── */
+    .qb {
+      border-left: 3px solid var(--teal-lt);
+      padding: 11px 15px;
+      background: var(--cream);
+      border-radius: 0 4px 4px 0;
+      font-size: 12.5px;
+      color: var(--ink);
+      line-height: 1.55
+    }
+
+    .qb.am {
+      border-left-color: var(--amber)
+    }
+
+    .qb.rd {
+      border-left-color: var(--red)
+    }
+
+    .qattr {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 600
+    }
+
+    /* ─── SIGNAL CARD ─── */
+    .sc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 16px 18px;
+      display: flex;
+      gap: 13px;
+      align-items: flex-start;
+      box-shadow: var(--shadow)
+    }
+
+    .sico {
+      width: 34px;
+      height: 34px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0
+    }
+
+    .si-g {
+      background: rgba(42, 107, 58, .1)
+    }
+
+    .si-a {
+      background: rgba(201, 101, 10, .1)
+    }
+
+    .si-r {
+      background: rgba(184, 44, 44, .1)
+    }
+
+    .si-t {
+      background: rgba(26, 107, 107, .1)
+    }
+
+    .slbl {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px
+    }
+
+    .stxt {
+      font-size: 12.5px;
+      color: var(--ink);
+      line-height: 1.5
+    }
+
+    .stxt strong {
+      font-weight: 600
+    }
+
+    /* ─── HEAT MATRIX ─── */
+    .hw {
+      overflow-x: auto
+    }
+
+    .hg {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 400px
+    }
+
+    .hh {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      padding-bottom: 4px
+    }
+
+    .hsp {
+      width: 180px;
+      flex-shrink: 0
+    }
+
+    .hhc {
+      flex: 1;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--muted)
+    }
+
+    .hr2 {
+      display: flex;
+      gap: 5px;
+      align-items: center
+    }
+
+    .hrl {
+      width: 180px;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--ink)
+    }
+
+    .hc {
+      flex: 1;
+      padding: 7px 4px;
+      border-radius: 2px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-align: center
+    }
+
+    .hc-none {
+      background: var(--cream);
+      color: var(--muted)
+    }
+
+    .hc-low {
+      background: var(--amber-pale);
+      color: #6b3500
+    }
+
+    .hc-mid {
+      background: #fff3cd;
+      color: #6b4c0a
+    }
+
+    .hc-hi {
+      background: var(--teal-pale);
+      color: #0f4040
+    }
+
+    .hc-top {
+      background: var(--teal);
+      color: #fff
+    }
+
+    /* ─── TIMELINE ─── */
+    .tl {
+      display: flex;
+      flex-direction: column
+    }
+
+    .tli {
+      display: flex;
+      gap: 13px
+    }
+
+    .tll {
+      display: flex;
+      flex-direction: column;
+      align-items: center
+    }
+
+    .tld {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--teal);
+      margin-top: 3px;
+      flex-shrink: 0
+    }
+
+    .tlc {
+      width: 2px;
+      background: var(--border);
+      flex: 1;
+      margin: 3px 0
+    }
+
+    .tli:last-child .tlc {
+      display: none
+    }
+
+    .tlb {
+      padding-bottom: 16px
+    }
+
+    .tll2 {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 3px
+    }
+
+    .tlt {
+      font-size: 12.5px;
+      color: var(--ink);
+      line-height: 1.5
+    }
+
+    /* ─── ALERT ─── */
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 11px 14px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      line-height: 1.5
+    }
+
+    .alert.r {
+      background: var(--red-pale);
+      color: var(--red);
+      border: 1px solid rgba(184, 44, 44, .2)
+    }
+
+    .alert.a {
+      background: var(--amber-pale);
+      color: var(--amber);
+      border: 1px solid rgba(201, 101, 10, .2)
+    }
+
+    .alert.t {
+      background: var(--teal-pale);
+      color: var(--teal);
+      border: 1px solid rgba(26, 107, 107, .2)
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0
+    }
+
+    /* ─── COMING SOON ─── */
+    .soon-panel {
+      text-align: center;
+      padding: 80px 40px;
+      border: 2px dashed var(--border);
+      border-radius: 6px;
+      background: var(--surface)
+    }
+
+    .soon-ico {
+      font-size: 46px;
+      margin-bottom: 14px
+    }
+
+    .soon-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: var(--ink);
+      margin-bottom: 10px
+    }
+
+    .soon-sub {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 420px;
+      margin: 0 auto 18px;
+      line-height: 1.6
+    }
+
+    .soon-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--cream);
+      padding: 5px 14px;
+      border-radius: 2px
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media(max-width:960px) {
+
+      .top-bar,
+      .stabs,
+      .cbanner,
+      .wrap {
+        padding-left: 20px;
+        padding-right: 20px
+      }
+
+      .g2,
+      .g3,
+      .g4,
+      .g12 {
+        grid-template-columns: 1fr
+      }
+    }
+  </style>
+</head>
+
+<body class="country-zmb">
+
+  <!-- ═══ STICKY SHELL ═══ -->
+  <div class="shell">
+
+    <div class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">🔬</div>
+        <div>
+          <div class="brand-name">HPV Market Diligence</div>
+          <div class="brand-sub">Stakeholder Intelligence Dashboard</div>
+        </div>
+      </div>
+      <div class="cf">
+        <span class="cf-lbl">Country</span>
+        <button class="cbtn czmb" id="btn-zmb" onclick="setCountry('zmb')">
+          <span>🇿🇲</span><span class="cdot dzmb"></span>Zambia
+        </button>
+        <button class="cbtn" id="btn-zwe" onclick="setCountry('zwe')">
+          <span>🇿🇼</span><span class="cdot dzwe"></span>Zimbabwe
+        </button>
+        <button class="add-btn" title="Additional countries pending data">+ Add Country</button>
+      </div>
+    </div>
+
+    <div class="stabs">
+      <button class="stab active" id="stab-overview" onclick="showTab('overview')"><span
+          class="snum">★</span>Overview</button>
+      <button class="stab" id="stab-pathway" onclick="showTab('pathway')"><span class="snum">1</span>Patient Care
+        Pathway</button>
+      <button class="stab" id="stab-strategy" onclick="showTab('strategy')"><span class="snum">2</span>Screening
+        Strategy</button>
+      <button class="stab" id="stab-product" onclick="showTab('product')"><span class="snum">3</span>Product
+        Information</button>
+      <button class="stab" id="stab-data" onclick="showTab('data')"><span class="snum">4</span>Data Management</button>
+      <button class="stab" id="stab-self" onclick="showTab('self')"><span class="snum">5</span>Self-Sampling</button>
+      <button class="stab" id="stab-proc" onclick="showTab('proc')"><span class="snum">6</span>Procurement</button>
+      <button class="stab" id="stab-donor" onclick="showTab('donor')"><span class="snum">7</span>Donor
+        Financing</button>
+      <button class="stab" id="stab-adv" onclick="showTab('adv')"><span class="snum">8</span>Advocacy &amp;
+        Awareness</button>
+      <button class="stab" id="stab-pipeline" onclick="showTab('pipeline')"><span class="snum">9</span>Pipeline
+        Products</button>
+    </div>
+  </div>
+
+  <!-- ═══ COUNTRY BANNER ═══ -->
+  <div class="cbanner">
+    <div class="czmb flex" style="align-items:center;gap:14px;width:100%">
+      <span class="cb-flag">🇿🇲</span>
+      <div>
+        <div class="cb-name">Zambia</div>
+        <div class="cb-meta">2–3 respondents · Feb 2026 · All sections completed</div>
+      </div>
+      <div class="cb-chips">
+        <div class="cchip t">✓ Active Strategy</div>
+        <div class="cchip t">✓ HPV DNA Preferred</div>
+        <div class="cchip a">⚠ Funding Gap</div>
+        <div class="cchip">Target: 60–70% by 2030</div>
+        <div class="cchip r">Oncology Workforce Gap</div>
+      </div>
+    </div>
+    <div class="czwe flex" style="align-items:center;gap:14px;width:100%">
+      <span class="cb-flag">🇿🇼</span>
+      <div>
+        <div class="cb-name">Zimbabwe</div>
+        <div class="cb-meta">1–2 respondents · Feb 2026 · All sections completed</div>
+      </div>
+      <div class="cb-chips">
+        <div class="cchip t">✓ Active Strategy</div>
+        <div class="cchip t">✓ HPV DNA Preferred</div>
+        <div class="cchip a">⚠ No Spare Capacity</div>
+        <div class="cchip r">$1M–$5M Investment Needed</div>
+        <div class="cchip">134 PoC Units Planned</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <div class="wrap">
+
+    <!-- ══════════════════════════════════════════
+     OVERVIEW
+══════════════════════════════════════════ -->
+    <div class="panel active" id="panel-overview">
+      <div class="sec-hd">
+        <div>
+          <div class="sec-title">Executive Overview</div>
+          <div class="sec-sub">Cross-section synthesis of all available stakeholder data for the selected country</div>
+        </div>
+        <div class="sec-badge" id="bov">Zambia · 2 Respondents</div>
+      </div>
+
+      <!-- ZMB -->
+      <div class="czmb">
+        <div class="narrative mb24">Zambia has an <strong>active, WHO-aligned national cervical cancer screening
+            strategy</strong> with explicit targets (60–70% coverage by 2026–2030). Both respondents confirm HPV DNA
+          testing and VIA as co-preferred methods. However, <strong>neither respondent considers current funding
+            sufficient</strong> to meet targets, and critical gaps persist in oncology workforce, laboratory supply
+          chains, and downstream cancer treatment capacity.</div>
+        <div class="g4 mb24">
+          <div class="scard">
+            <div class="snum t">2/2</div>
+            <div class="sunit">Active Strategy</div>
+            <div class="snote">HPV DNA confirmed as preferred method</div>
+          </div>
+          <div class="scard">
+            <div class="snum a">0/2</div>
+            <div class="sunit">Sufficient Funding</div>
+            <div class="snote">Neither respondent confirmed adequate resources</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">$28</div>
+            <div class="sunit">HPV Test Price (USD)</div>
+            <div class="snote">Current landed price per test</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">~90%</div>
+            <div class="sunit">Linkage-to-Care Est.</div>
+            <div class="snote">Based on facility registers (R1)</div>
+          </div>
+        </div>
+        <div class="g3 mb24">
+          <div class="sc">
+            <div class="sico si-g">✅</div>
+            <div>
+              <div class="slbl">Strength</div>
+              <div class="stxt"><strong>Strong policy foundation.</strong> HPV DNA is preferred per national guidelines.
+                Multi-stakeholder governance confirmed (MoH, NGOs, donors, professional associations).</div>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sico si-a">⚠️</div>
+            <div>
+              <div class="slbl">Risk</div>
+              <div class="stxt"><strong>Structural funding gap.</strong> Both respondents say resources are
+                insufficient. Trade-offs: VIA over HPV and high-risk population focus only.</div>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sico si-t">🔬</div>
+            <div>
+              <div class="slbl">Opportunity</div>
+              <div class="stxt"><strong>Partial spare lab capacity.</strong> Government-owned multi-assay platforms.
+                Cepheid (50+), Roche (11–25), Hologic (6–10) are approved suppliers.</div>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sico si-r">🚨</div>
+            <div>
+              <div class="slbl">Critical Gap</div>
+              <div class="stxt"><strong>Oncology workforce thin.</strong> Both respondents flag "very few oncologists"
+                as primary gap — downstream bottleneck even if screening scales.</div>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sico si-a">📦</div>
+            <div>
+              <div class="slbl">Barrier</div>
+              <div class="stxt"><strong>Supply chain fragility.</strong> Reagent availability, high transport costs, and
+                procurement coordination are persistent pain points.</div>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sico si-g">💡</div>
+            <div>
+              <div class="slbl">Enabler</div>
+              <div class="stxt"><strong>Self-sampling is live.</strong> Zambia already uses self-sampling. All-inclusive
+                pricing bundling collection device, transport, and data would unlock government budget commitment.</div>
+            </div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="ctitle">Respondent Profiles</div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="padding:14px;background:var(--cream);border-radius:4px">
+                <div style="font-weight:700;font-size:13.5px;margin-bottom:2px">Dr. Chaila Mwate</div>
+                <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">Cervical Cancer Clinician</div>
+                <span class="cb zbmb">🇿🇲 Zambia</span>
+                <div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5">Completed pathway,
+                  strategy, and product sections. Frontline clinician with direct insight into method selection and
+                  patient linkage.</div>
+              </div>
+              <div style="padding:14px;background:var(--cream);border-radius:4px">
+                <div style="font-weight:700;font-size:13.5px;margin-bottom:2px">Dr. Paul Kamfwa</div>
+                <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">National Cervical Cancer Coordinator
+                </div>
+                <span class="cb zbmb">🇿🇲 Zambia</span>
+                <div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5">Programme lead.
+                  Authoritative on Zambia's targets, preferred methods, stakeholder landscape, and infrastructure
+                  priorities.</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Key Themes Across Sections</div>
+            <div class="il">
+              <div class="ii"><span class="ico">📋</span><span><strong>Policy:</strong> Active strategy. HPV DNA + VIA
+                  co-preferred. WHO alignment confirmed.</span></div>
+              <div class="ii"><span class="ico">🎯</span><span><strong>Targets:</strong> 60% by 2026 (R2) / 70% by 2030
+                  (R1). Ages 25–59 (HPV), 25–49 (VIA).</span></div>
+              <div class="ii"><span class="ico">🏥</span><span><strong>Pathway:</strong> Full cascade community to
+                  tertiary. VIA used for triage post-HPV positive.</span></div>
+              <div class="ii"><span class="ico">💰</span><span><strong>Funding:</strong> Insufficient domestic budget.
+                  $28/test landed. Donor + government mix.</span></div>
+              <div class="ii"><span class="ico">🔬</span><span><strong>Products:</strong> Hologic, Roche, Cepheid
+                  approved. Partial spare capacity. Government owns full decision chain.</span></div>
+              <div class="ii"><span class="ico">🚧</span><span><strong>Barriers:</strong> Cost, supply chain,
+                  loss-to-follow-up, distance, referral delays, very few oncologists.</span></div>
+              <div class="ii"><span class="ico">📈</span><span><strong>Outlook:</strong> Investments planned in lab,
+                  POC, workforce, supply chain, data. HPV volume increase confirmed.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZWE -->
+      <div class="czwe">
+        <div class="narrative am mb24">Zimbabwe has an <strong>active national cervical cancer screening
+            strategy</strong> with HPV DNA, VIA, and near-POC as preferred methods. The respondent — Deputy Director of
+          Laboratory Services — provides authoritative infrastructure insight. <strong>There is no spare molecular
+            testing capacity; $1M–$5M in new investment is required</strong>, and a major PoC decentralisation programme
+          is confirmed (Sansure ×25 + PlusLife ×109).</div>
+        <div class="g4 mb24">
+          <div class="scard">
+            <div class="snum t">1/1</div>
+            <div class="sunit">Active Strategy</div>
+            <div class="snote">HPV DNA + VIA + nPoC preferred</div>
+          </div>
+          <div class="scard">
+            <div class="snum r">$1M–$5M</div>
+            <div class="sunit">Investment Needed</div>
+            <div class="snote">Diagnosis & treatment capacity gap</div>
+          </div>
+          <div class="scard">
+            <div class="snum a">$16</div>
+            <div class="sunit">HPV Test Price (USD)</div>
+            <div class="snote">Current landed price per test</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">134</div>
+            <div class="sunit">PoC Units Planned</div>
+            <div class="snote">Sansure ×25 + PlusLife ×109</div>
+          </div>
+        </div>
+        <div class="g3 mb24">
+          <div class="sc">
+            <div class="sico si-g">✅</div>
+            <div>
+              <div class="slbl">Strength</div>
+              <div class="stxt"><strong>Strategy & method clarity.</strong> WHO-aligned, multi-stakeholder governance.
+                Multiplexing platforms in use. HPV volume increase is the confirmed priority.</div>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sico si-r">🚨</div>
+            <div>
+              <div class="slbl">Critical Gap</div>
+              <div class="stxt"><strong>No spare capacity.</strong> High-throughput platforms (Hologic, Roche) fully
+                utilised. HPV scale-up requires entirely new infrastructure investment.</div>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sico si-t">🔬</div>
+            <div>
+              <div class="slbl">Opportunity</div>
+              <div class="stxt"><strong>Major PoC decentralisation underway.</strong> 134 new units confirmed. Sansure &
+                PlusLife for PoC; Hologic for high-throughput; Qiagen for decentralisation.</div>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sico si-a">⚠️</div>
+            <div>
+              <div class="slbl">Barrier</div>
+              <div class="stxt"><strong>Cold chain & transport.</strong> Cold-chain limitations and sample integrity
+                issues are specific barriers flagged for Zimbabwe's molecular testing scale-up.</div>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sico si-a">📋</div>
+            <div>
+              <div class="slbl">Data Gap</div>
+              <div class="stxt"><strong>Incomplete target data.</strong> Specific national coverage targets not
+                provided. Screening frequency and linkage-to-care estimates not available.</div>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sico si-r">🚨</div>
+            <div>
+              <div class="slbl">Critical Gap</div>
+              <div class="stxt"><strong>Oncology workforce.</strong> Cancer treatment capacity insufficient. Referral to
+                specialised cancer centres is the primary downstream pathway — system fragility risk.</div>
+            </div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="ctitle">Respondent Profile</div>
+            <div style="padding:14px;background:var(--cream);border-radius:4px">
+              <div style="font-weight:700;font-size:13.5px;margin-bottom:2px">Tanaka Sakubani</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">Deputy Director, Laboratory Services
+              </div>
+              <span class="cb zbwe">🇿🇼 Zimbabwe</span>
+              <div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5">Laboratory systems
+                authority. Key insight on molecular platform inventory, decentralization plans, supplier preferences,
+                and HPV scale-up investment requirements. Completed pathway, strategy, and product sections.</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Key Themes Across Sections</div>
+            <div class="il">
+              <div class="ii"><span class="ico">📋</span><span><strong>Policy:</strong> Active strategy. HPV DNA + VIA +
+                  nPoC preferred. Multiplexing platforms cited as key rationale.</span></div>
+              <div class="ii"><span class="ico">🎯</span><span><strong>Targets:</strong> Active but specific % coverage
+                  not reported. Screening frequency not stated.</span></div>
+              <div class="ii"><span class="ico">🏥</span><span><strong>Pathway:</strong> Secondary/tertiary focus. VIA
+                  post-HPV positive (where available), else referral. No self-sampling in active use.</span></div>
+              <div class="ii"><span class="ico">💰</span><span><strong>Funding:</strong> $16/test landed. Government
+                  owns infrastructure. $1M–$5M additional investment required.</span></div>
+              <div class="ii"><span class="ico">🔬</span><span><strong>Products:</strong> Hologic, Roche current.
+                  Sansure, PlusLife, Qiagen planned for PoC decentralisation.</span></div>
+              <div class="ii"><span class="ico">🚧</span><span><strong>Barriers:</strong> No spare capacity, cold-chain,
+                  high cost, quality assurance, competing priorities.</span></div>
+              <div class="ii"><span class="ico">📈</span><span><strong>Outlook:</strong> 134+ PoC units installation
+                  confirmed. MOH leads all decisions. TB decrease frees some platform capacity.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     PATIENT CARE PATHWAY
+══════════════════════════════════════════ -->
+    <div class="panel" id="panel-pathway">
+      <div class="sec-hd">
+        <div>
+          <div class="sec-title">Patient Care Pathway</div>
+          <div class="sec-sub">Screening methodologies, facility coverage, triage logic, treatment access, and
+            linkage-to-care barriers</div>
+        </div>
+        <div class="sec-badge" id="bpw">Zambia · 2 Respondents</div>
+      </div>
+
+      <!-- ZMB Pathway -->
+      <div class="czmb">
+        <div class="narrative mb24">Both Zambia respondents confirm <strong>VIA and HPV DNA as the dominant
+            methods</strong>, available across all facility levels. Where HPV is used for primary screening, <strong>VIA
+            remains the triage standard</strong> — visual confirmation is required by clinical guidelines before
+          treatment. Linkage-to-care is estimated at ~90% but structural barriers remain significant.</div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Screening Methods Available</div>
+            <div class="blist">
+              <div class="brow">
+                <div class="blbl">VIA / VILI</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl">HPV DNA Molecular Testing</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Cytology (Pap smear / LBC)</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Self-sampling for HPV</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Near POC Molecular Testing</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Where Women Are Screened</div>
+            <div class="blist">
+              <div class="brow">
+                <div class="blbl">Community / Mobile Clinics</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Primary Healthcare Facilities</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Secondary Hospitals</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Tertiary / Referral Hospitals</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Private Facilities</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl">NGO / Faith-based</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Triage & Treatment Logic</div>
+            <div class="il">
+              <div class="ii"><span class="ico">🔍</span><span>Same method for triage: <strong>No</strong> — both
+                  respondents</span></div>
+              <div class="ii"><span class="ico">🔍</span><span>Post-HPV positive triage: <strong>VIA/VILI</strong>
+                  required (visual confirmation per guidelines)</span></div>
+              <div class="ii"><span class="ico">🏥</span><span>Where HPV screens, VIA required to treat. Where VIA
+                  screens, those results used to treat.</span></div>
+              <div class="ii"><span class="ico">💊</span><span>Treatment: VIA, thermal ablation, LEEP/LLETZ, surgery,
+                  radiotherapy, chemotherapy, cancer centre referral, palliative care</span></div>
+              <div class="ii"><span class="ico">🏗️</span><span>Treatment sites: Primary, secondary, tertiary, private,
+                  specialised cancer centres</span></div>
+            </div>
+            <hr>
+            <div class="ctitle" style="margin-top:0">Eligibility for Treatment</div>
+            <div class="il">
+              <div class="ii"><span class="ico">📋</span><span>Screening test result</span></div>
+              <div class="ii"><span class="ico">📋</span><span>Triage test result</span></div>
+              <div class="ii"><span class="ico">📋</span><span>National guidelines</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Linkage-to-Care</div>
+            <div style="text-align:center;padding:18px 0 14px">
+              <div class="snum t" style="font-size:50px">~90%</div>
+              <div class="sunit">Estimated treatment linkage</div>
+              <div class="snote">Based on facility registers (R1 estimate)</div>
+            </div>
+            <div class="alert a mb16"><span>⚠️</span><span><strong>R2 (National Coordinator) did not confirm a specific
+                  %</strong> — programme-level data may be incomplete.</span></div>
+            <div class="ctitle">Main Barriers to Linkage</div>
+            <div class="blist">
+              <div class="brow">
+                <div class="blbl sm">Loss to follow-up</div>
+                <div class="btrack">
+                  <div class="bfill br" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Cost to patient</div>
+                <div class="btrack">
+                  <div class="bfill br" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Distance to facility</div>
+                <div class="btrack">
+                  <div class="bfill br" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Referral delays</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2 only</span></div>
+                </div>
+                <div class="bct">1/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Limited treatment avail.</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2 only</span></div>
+                </div>
+                <div class="bct">1/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Stock-outs</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2 only</span></div>
+                </div>
+                <div class="bct">1/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Lack of patient awareness</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2 only</span></div>
+                </div>
+                <div class="bct">1/2</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ctitle">Decision Factors for Method Selection</div>
+          <div class="g2">
+            <div class="il">
+              <div class="ii"><span class="ico">✅</span><span><strong>National clinical guidelines</strong> — both
+                  respondents</span></div>
+              <div class="ii"><span class="ico">✅</span><span><strong>Availability of equipment/supplies</strong> — both
+                  respondents</span></div>
+            </div>
+            <div class="il">
+              <div class="ii"><span class="ico">⬤</span><span><strong>HIV status</strong> — R2 only</span></div>
+              <div class="ii"><span class="ico">⬤</span><span><strong>Donor/program requirements</strong> — R2
+                  only</span></div>
+              <div class="ii"><span class="ico">ℹ️</span><span>Location-method variation: confirmed by R1; denied by
+                  R2</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZWE Pathway -->
+      <div class="czwe">
+        <div class="narrative am mb24">Zimbabwe's care pathway is more centralised, with screening concentrated at
+          secondary and tertiary facilities. <strong>VIA post-positive HPV is the triage standard where available;
+            otherwise referral upward.</strong> Self-sampling is not in active use. Linkage-to-care data was not
+          provided — reflecting the laboratory authority scope of the respondent.</div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Screening Methods Available</div>
+            <div class="blist">
+              <div class="brow">
+                <div class="blbl">VIA / VILI</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Confirmed</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">HPV DNA Molecular Testing</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Confirmed</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Cytology (Pap smear)</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Confirmed</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Near POC Molecular Testing</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:100%"><span>Confirmed</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Self-sampling for HPV</div>
+                <div class="btrack">
+                  <div class="bfill bm" style="width:30%"><span>Not in use</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Where Women Are Screened</div>
+            <div class="blist">
+              <div class="brow">
+                <div class="blbl">Primary Healthcare Facilities</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Confirmed</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Secondary Hospitals</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Confirmed</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Tertiary / Referral Hospitals</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Confirmed</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Private Facilities</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Confirmed</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">NGO / Faith-based</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Confirmed</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Community / Mobile Clinics</div>
+                <div class="btrack">
+                  <div class="bfill bm" style="width:30%"><span>Not confirmed</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Triage & Treatment Logic</div>
+            <div class="il">
+              <div class="ii"><span class="ico">🔍</span><span>Same method for triage: <strong>No</strong></span></div>
+              <div class="ii"><span class="ico">🔍</span><span>Post-HPV positive: <strong>VIA if available</strong>;
+                  otherwise <strong>referral to higher-level facility</strong></span></div>
+              <div class="ii"><span class="ico">📋</span><span>Reason: <strong>Clinical guidelines recommend different
+                    test</strong></span></div>
+              <div class="ii"><span class="ico">🏥</span><span>Treatment sites: Secondary hospitals, tertiary hospitals,
+                  specialised cancer centres</span></div>
+            </div>
+            <div class="alert a" style="margin-top:14px"><span>⚠️</span><span>Treatment management details were not
+                provided — reflects scope of the laboratory authority respondent.</span></div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Decision Factors & Data Gaps</div>
+            <div class="il" style="margin-bottom:14px">
+              <div class="ii"><span class="ico">✅</span><span>National clinical guidelines</span></div>
+              <div class="ii"><span class="ico">✅</span><span>HIV status</span></div>
+              <div class="ii"><span class="ico">✅</span><span>Donor / program requirements</span></div>
+            </div>
+            <hr>
+            <div class="ctitle" style="margin-top:0">Data Gaps</div>
+            <div class="il">
+              <div class="ii"><span class="ico">❓</span><span>Linkage-to-care %: <strong>Not provided</strong></span>
+              </div>
+              <div class="ii"><span class="ico">❓</span><span>Barriers to linkage: <strong>Not provided</strong></span>
+              </div>
+              <div class="ii"><span class="ico">❓</span><span>Full treatment service list: <strong>Not
+                    confirmed</strong></span></div>
+            </div>
+            <div class="qb" style="margin-top:14px">
+              VIA if HPV positive; if VIA not available, referral to higher level facility.
+              <div class="qattr">— Tanaka Sakubani, Dep. Director Lab Services, Zimbabwe</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SCREENING STRATEGY
+══════════════════════════════════════════ -->
+    <div class="panel" id="panel-strategy">
+      <div class="sec-hd">
+        <div>
+          <div class="sec-title">National Screening Strategy</div>
+          <div class="sec-sub">Strategy status, coverage targets, preferred methods, governance, challenges, and planned
+            investments</div>
+        </div>
+        <div class="sec-badge" id="bst">Zambia · 2 Respondents</div>
+      </div>
+
+      <!-- ZMB Strategy -->
+      <div class="czmb">
+        <div class="narrative mb24">Zambia's strategy is <strong>active and publicly available</strong>, with explicit
+          coverage targets and strong multi-stakeholder governance. HPV DNA and VIA are co-preferred, driven by WHO
+          alignment, cost-effectiveness, and existing workforce skills. <strong>Neither respondent confirms sufficient
+            resources to meet targets</strong>, and both report using lower-cost trade-offs as interim measures.</div>
+        <div class="g3 mb24">
+          <div class="card">
+            <div class="ctitle">Screening Targets</div>
+            <div class="il">
+              <div class="ii"><span class="ico">🎯</span><span><strong>R1:</strong> 70% coverage by 2030</span></div>
+              <div class="ii"><span class="ico">🎯</span><span><strong>R2:</strong> 60% coverage by 2026</span></div>
+              <div class="ii"><span class="ico">👥</span><span>HPV population: <strong>Women aged 25–59</strong></span>
+              </div>
+              <div class="ii"><span class="ico">👥</span><span>VIA population: <strong>Women aged 25–49</strong></span>
+              </div>
+              <div class="ii"><span class="ico">🔁</span><span>HPV: <strong>Every 3 yrs</strong> (HIV+) / <strong>5
+                    yrs</strong> (HIV−)</span></div>
+              <div class="ii"><span class="ico">📊</span><span>Tracking: Surveys, programme reports, HMIS/DHIS2</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Key Stakeholders</div>
+            <div class="il">
+              <div class="ii"><span class="ico">🏛️</span><span><strong>Ministry of Health</strong> — both</span></div>
+              <div class="ii"><span class="ico">🏛️</span><span><strong>National Cancer Control Program</strong> —
+                  both</span></div>
+              <div class="ii"><span class="ico">🔬</span><span><strong>National Laboratory Services</strong> —
+                  both</span></div>
+              <div class="ii"><span class="ico">🌍</span><span><strong>International Donors</strong> — both</span></div>
+              <div class="ii"><span class="ico">🤝</span><span><strong>NGOs / CSOs</strong> — both</span></div>
+              <div class="ii"><span class="ico">🏥</span><span><strong>Private Sector Providers</strong> — both</span>
+              </div>
+              <div class="ii"><span class="ico">🎓</span><span><strong>Academic / Research Institutions</strong> —
+                  R2</span></div>
+              <div class="ii"><span class="ico">👩‍⚕️</span><span><strong>Professional Medical Associations</strong> —
+                  R2</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Preferred Methods & Why</div>
+            <div class="blist mb16">
+              <div class="brow">
+                <div class="blbl sm">HPV DNA Testing</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">VIA</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Near POC</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2 only</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Self-sampling</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2 only</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="qb">VIA: cost-effectiveness, feasibility. HPV: WHO alignment, higher accuracy.<div
+                class="qattr">— Dr. Chaila Mwate</div>
+            </div>
+          </div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Funding, Trade-offs & Capacity Gaps</div>
+            <div class="alert r mb16">⚠️ <strong>Neither respondent confirms sufficient funding</strong> to meet
+              national screening targets.</div>
+            <div class="ctitle">Trade-offs Being Made</div>
+            <div class="il mb16">
+              <div class="ii"><span class="ico">🔻</span><span>Using lower-cost methods (VIA over HPV) —
+                  <strong>both</strong></span></div>
+              <div class="ii"><span class="ico">🎯</span><span>Focusing on high-risk populations only —
+                  <strong>R2</strong></span></div>
+            </div>
+            <div class="ctitle">Capacity Gaps</div>
+            <div class="il">
+              <div class="ii"><span class="ico">❌</span><span>Biopsy services (R1)</span></div>
+              <div class="ii"><span class="ico">❌</span><span>HPV DNA molecular testing (R1)</span></div>
+              <div class="ii"><span class="ico">❌</span><span>Cytology / pathology services (both)</span></div>
+              <div class="ii"><span class="ico">❌</span><span>Cancer treatment services (both)</span></div>
+              <div class="ii"><span class="ico">❌</span><span><strong>Trained oncologists — critical gap
+                    (both)</strong></span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Planned Investments</div>
+            <div class="il">
+              <div class="ii"><span class="ico">🏗️</span><span>Laboratory infrastructure</span></div>
+              <div class="ii"><span class="ico">🔬</span><span>HPV testing platforms</span></div>
+              <div class="ii"><span class="ico">📍</span><span>Point-of-care testing</span></div>
+              <div class="ii"><span class="ico">🚛</span><span>Supply chain systems</span></div>
+              <div class="ii"><span class="ico">👩‍⚕️</span><span>Workforce training</span></div>
+              <div class="ii"><span class="ico">💻</span><span>Data systems / digital tools</span></div>
+              <div class="ii"><span class="ico">🛣️</span><span>Referral and transport systems</span></div>
+              <div class="ii"><span class="ico">📢</span><span>Community outreach</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZWE Strategy -->
+      <div class="czwe">
+        <div class="narrative am mb24">Zimbabwe has an <strong>active, publicly available national strategy</strong>.
+          Preferred methods — HPV DNA + VIA + nPoC — reflect the planned decentralisation approach. Strategy is
+          WHO-aligned and leverages multiplexing platforms. <strong>Specific coverage targets were not
+            reported.</strong> Significant investment is required to close the diagnosis and treatment capacity gap.
+        </div>
+        <div class="g3 mb24">
+          <div class="card">
+            <div class="ctitle">Strategy Status</div>
+            <div class="il">
+              <div class="ii"><span class="ico">✅</span><span>National strategy: <strong>Active</strong></span></div>
+              <div class="ii"><span class="ico">✅</span><span>Publicly available: <strong>Yes</strong></span></div>
+              <div class="ii"><span class="ico">✅</span><span>Defined targets: <strong>Yes</strong> (specific % not
+                  reported)</span></div>
+              <div class="ii"><span class="ico">❓</span><span>Progress tracking: <strong>Not confirmed</strong></span>
+              </div>
+              <div class="ii"><span class="ico">❓</span><span>Target population & frequency: <strong>Not
+                    stated</strong></span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Preferred Methods & Rationale</div>
+            <div class="il mb16">
+              <div class="ii"><span class="ico">✅</span><span><strong>HPV DNA Testing</strong></span></div>
+              <div class="ii"><span class="ico">✅</span><span><strong>VIA</strong></span></div>
+              <div class="ii"><span class="ico">✅</span><span><strong>Near POC Molecular Testing</strong></span></div>
+            </div>
+            <hr>
+            <div class="il">
+              <div class="ii"><span class="ico">⬤</span><span>WHO alignment</span></div>
+              <div class="ii"><span class="ico">⬤</span><span>Existing workforce skills</span></div>
+              <div class="ii"><span class="ico">⬤</span><span>Donor / partner support</span></div>
+              <div class="ii"><span class="ico">⬤</span><span><strong>Multiplexing platforms</strong> (Zimbabwe-specific
+                  driver)</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Key Stakeholders</div>
+            <div class="il">
+              <div class="ii"><span class="ico">🏛️</span><span>Ministry of Health</span></div>
+              <div class="ii"><span class="ico">🏛️</span><span>National Cancer Control Program</span></div>
+              <div class="ii"><span class="ico">🏥</span><span>Reproductive Health Program</span></div>
+              <div class="ii"><span class="ico">🔬</span><span>National Laboratory Services</span></div>
+              <div class="ii"><span class="ico">🌍</span><span>Sub-national governments</span></div>
+              <div class="ii"><span class="ico">🌍</span><span>International Donors</span></div>
+              <div class="ii"><span class="ico">🤝</span><span>NGOs / CSOs</span></div>
+              <div class="ii"><span class="ico">🏥</span><span>Private Sector Providers</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Funding & Capacity</div>
+            <div class="alert r mb16">⚠️ Diagnosis and treatment capacity is <strong>NOT sufficient</strong> to scale up
+              screening.</div>
+            <div class="il">
+              <div class="ii"><span class="ico">💰</span><span>Additional investment required:
+                  <strong>$1M–$5M</strong></span></div>
+              <div class="ii"><span class="ico">❌</span><span>Gap: HPV DNA molecular testing capacity</span></div>
+              <div class="ii"><span class="ico">❌</span><span>Gap: Cytology testing capacity</span></div>
+            </div>
+            <hr>
+            <div class="qb am">MOH plans to decentralise HPV testing to lower levels through other platforms and
+              increase centralised high-throughput capacity.<div class="qattr">— Tanaka Sakubani, Zimbabwe</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Planned Investments</div>
+            <div class="il">
+              <div class="ii"><span class="ico">🔬</span><span>Decentralised PoC: Sansure, PlusLife, Qiagen</span></div>
+              <div class="ii"><span class="ico">🏭</span><span>High-throughput centralised: Hologic</span></div>
+              <div class="ii"><span class="ico">💰</span><span>Estimated investment: <strong>$1M–$5M</strong></span>
+              </div>
+            </div>
+            <hr>
+            <div class="ctitle" style="margin-top:0">Data / Tracking Gaps</div>
+            <div class="il">
+              <div class="ii"><span class="ico">❓</span><span>Funding sufficiency: <strong>Not directly
+                    answered</strong></span></div>
+              <div class="ii"><span class="ico">❓</span><span>Challenge list: <strong>Not provided</strong></span></div>
+              <div class="ii"><span class="ico">❓</span><span>Progress tracking method: <strong>Not
+                    confirmed</strong></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     PRODUCT INFORMATION
+══════════════════════════════════════════ -->
+    <div class="panel" id="panel-product">
+      <div class="sec-hd">
+        <div>
+          <div class="sec-title">Product Information & Infrastructure</div>
+          <div class="sec-sub">HPV test pricing, system ownership, spare capacity, supplier landscape, challenges, and
+            planned installations</div>
+        </div>
+        <div class="sec-badge" id="bpr">Zambia · 1 Respondent</div>
+      </div>
+
+      <!-- ZMB Product -->
+      <div class="czmb">
+        <div class="narrative mb24">Zambia's government owns and controls the full molecular testing infrastructure
+          chain. <strong>Partial spare capacity exists</strong> on existing platforms, and the country has confirmed HPV
+          testing volume increases on shared platforms. Hologic, Roche, and Cepheid are approved. The <strong>$28/test
+            landed price and supply chain fragility</strong> are the primary market entry friction points.</div>
+        <div class="g4 mb24">
+          <div class="scard">
+            <div class="snum t">$28</div>
+            <div class="sunit">Landed Price / Test</div>
+            <div class="snote">Current USD per HPV molecular test</div>
+          </div>
+          <div class="scard">
+            <div class="snum a">Partial</div>
+            <div class="sunit">Spare Capacity</div>
+            <div class="snote">Existing platforms can partially absorb HPV growth</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">Gov</div>
+            <div class="sunit">Full Ownership</div>
+            <div class="snote">Government owns systems, infra, and transport</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">Yes</div>
+            <div class="sunit">HPV Priority Confirmed</div>
+            <div class="snote">Interest to prioritize spare capacity for HPV</div>
+          </div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Ownership & Decision Chain</div>
+            <table class="tbl">
+              <tr>
+                <th>Decision</th>
+                <th>Owner</th>
+              </tr>
+              <tr>
+                <td class="q">System ownership</td>
+                <td><span class="pill pt">Government</span></td>
+              </tr>
+              <tr>
+                <td class="q">Assay selection</td>
+                <td><span class="pill pt">Government</span></td>
+              </tr>
+              <tr>
+                <td class="q">HPV allocation increases</td>
+                <td><span class="pill pt">Government</span></td>
+              </tr>
+              <tr>
+                <td class="q">Lab infrastructure</td>
+                <td><span class="pill pt">Government</span></td>
+              </tr>
+              <tr>
+                <td class="q">Service & maintenance</td>
+                <td>Govt + Supplier / Manufacturer</td>
+              </tr>
+              <tr>
+                <td class="q">Sample transport</td>
+                <td><span class="pill pt">Government</span></td>
+              </tr>
+              <tr>
+                <td class="q">Named entity</td>
+                <td>MOH &amp; Implementing Partners</td>
+              </tr>
+            </table>
+          </div>
+          <div class="card">
+            <div class="ctitle">Supplier Inventory (Estimated)</div>
+            <div class="blist mb16">
+              <div class="brow">
+                <div class="blbl">Cepheid</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:85%"><span>More than 50 units</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Roche</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:55%"><span>11–25 units</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Hologic</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:35%"><span>6–10 units</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">BD (Becton Dickinson)</div>
+                <div class="btrack">
+                  <div class="bfill bm" style="width:10%"><span>0</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="qb">Hologic, Roche and Cepheid are approved.<div class="qattr">— Dr. Chaila Mwate, Zambia</div>
+            </div>
+            <div style="margin-top:12px"><span class="pill pt">Supplier preference: Yes</span> &nbsp;<span
+                class="pill pp">New installations: Unknown</span></div>
+          </div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Challenges with Current Methods</div>
+            <div class="il mb16">
+              <div class="ii"><span class="ico">⚠️</span><span>Limited availability of supplies/reagents</span></div>
+              <div class="ii"><span class="ico">⚠️</span><span>Low sensitivity/specificity of some methods</span></div>
+            </div>
+            <div class="ctitle">Barriers to HPV Molecular Transition</div>
+            <div class="il mb16">
+              <div class="ii"><span class="ico">❌</span><span><strong>High cost per test</strong></span></div>
+              <div class="ii"><span class="ico">❌</span><span><strong>Supply chain and procurement
+                    challenges</strong></span></div>
+            </div>
+            <div class="ctitle">Service & Maintenance Challenges</div>
+            <div class="il mb16">
+              <div class="ii"><span class="ico">⚠️</span><span>Delayed response times</span></div>
+              <div class="ii"><span class="ico">⚠️</span><span>Lack of local service capacity</span></div>
+              <div class="ii"><span class="ico">⚠️</span><span>Contract management issues</span></div>
+            </div>
+            <div class="ctitle">Sample Transport Challenges</div>
+            <div class="il">
+              <div class="ii"><span class="ico">⚠️</span><span><strong>High transport costs</strong></span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Expected Volume Changes on Shared Platforms</div>
+            <div class="hw">
+              <div class="hg">
+                <div class="hh">
+                  <div class="hsp"></div>
+                  <div class="hhc">Direction</div>
+                  <div class="hhc">Magnitude</div>
+                </div>
+                <div class="hr2">
+                  <div class="hrl">HIV Viral Load</div>
+                  <div class="hc hc-mid">Maintain</div>
+                  <div class="hc hc-none">—</div>
+                </div>
+                <div class="hr2">
+                  <div class="hrl">Early Infant Diagnosis</div>
+                  <div class="hc hc-hi">Increase</div>
+                  <div class="hc hc-hi">51–75%</div>
+                </div>
+                <div class="hr2">
+                  <div class="hrl">Tuberculosis (TB)</div>
+                  <div class="hc hc-hi">Increase</div>
+                  <div class="hc hc-top">&gt;75%</div>
+                </div>
+                <div class="hr2">
+                  <div class="hrl">HPV Molecular Testing</div>
+                  <div class="hc hc-top">⬆ Increase</div>
+                  <div class="hc hc-mid">10–25%</div>
+                </div>
+                <div class="hr2">
+                  <div class="hrl">Hepatitis B / C</div>
+                  <div class="hc hc-none">N/A</div>
+                  <div class="hc hc-none">—</div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.5">Reason: improving EID
+              coverage and aligning HPV to the country's primary screening tool target. HPV volume increase confirmed.
+            </div>
+            <div class="alert t" style="margin-top:12px"><span>ℹ️</span><span>Additional investments required to
+                increase HPV molecular testing: <strong>Yes</strong>.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZWE Product -->
+      <div class="czwe">
+        <div class="narrative am mb24">Zimbabwe's government owns all molecular testing infrastructure but <strong>has
+            no spare capacity</strong> on existing high-throughput platforms. The country is responding with a major PoC
+          decentralisation strategy — 134 new units confirmed (Sansure ×25, PlusLife ×109). MOH controls all decisions.
+          The $16/test price is the lowest in the dataset but still considered a barrier relative to domestic budget.
+        </div>
+        <div class="g4 mb24">
+          <div class="scard">
+            <div class="snum a">$16</div>
+            <div class="sunit">Landed Price / Test</div>
+            <div class="snote">Current USD per HPV molecular test</div>
+          </div>
+          <div class="scard">
+            <div class="snum r">None</div>
+            <div class="sunit">Spare Capacity</div>
+            <div class="snote">High-throughput platforms fully utilised</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">134</div>
+            <div class="sunit">PoC Units Planned</div>
+            <div class="snote">Sansure ×25 + PlusLife ×109</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">Gov</div>
+            <div class="sunit">Full Ownership</div>
+            <div class="snote">MOH owns systems, infra, all decisions</div>
+          </div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Ownership & Decision Chain</div>
+            <table class="tbl">
+              <tr>
+                <th>Decision</th>
+                <th>Owner</th>
+              </tr>
+              <tr>
+                <td class="q">System ownership</td>
+                <td><span class="pill pt">Government</span></td>
+              </tr>
+              <tr>
+                <td class="q">Assay selection</td>
+                <td><span class="pill pt">Government</span></td>
+              </tr>
+              <tr>
+                <td class="q">HPV allocation increases</td>
+                <td><span class="pill pt">Government</span></td>
+              </tr>
+              <tr>
+                <td class="q">Lab infrastructure</td>
+                <td><span class="pill pt">Government</span></td>
+              </tr>
+              <tr>
+                <td class="q">Service & maintenance</td>
+                <td><span class="pill pt">Government</span></td>
+              </tr>
+              <tr>
+                <td class="q">Sample transport</td>
+                <td><span class="pill pt">Government</span></td>
+              </tr>
+              <tr>
+                <td class="q">Named entity</td>
+                <td>MOH (all decisions)</td>
+              </tr>
+            </table>
+            <div style="margin-top:12px"><span class="pill pn">No spare capacity for HPV reallocation</span></div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Current & Planned Suppliers</div>
+            <div class="blist mb16">
+              <div class="brow">
+                <div class="blbl">PlusLife (planned PoC)</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:88%"><span>109 units planned</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Sansure (planned PoC)</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:42%"><span>25 units planned</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Hologic (current)</div>
+                <div class="btrack">
+                  <div class="bfill bk" style="width:32%"><span>6–10 units</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Roche (current)</div>
+                <div class="btrack">
+                  <div class="bfill bk" style="width:32%"><span>6–10 units</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Qiagen (planned)</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:18%"><span>Decentralisation</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="qb am">Hologic (high throughput), Qiagen for decentralisation, Sansure and Biosensor M10,
+              PlusLife for decentralisation.<div class="qattr">— Tanaka Sakubani, Zimbabwe</div>
+            </div>
+            <div style="margin-top:10px"><span class="pill py">Confirmed plans in place</span></div>
+          </div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Challenges with Current Methods</div>
+            <div class="il mb16">
+              <div class="ii"><span class="ico">⚠️</span><span>Limited supply of reagents</span></div>
+              <div class="ii"><span class="ico">⚠️</span><span>High cost to patients / health system</span></div>
+              <div class="ii"><span class="ico">⚠️</span><span>Long turnaround times</span></div>
+              <div class="ii"><span class="ico">⚠️</span><span>Quality assurance issues</span></div>
+            </div>
+            <div class="ctitle">Barriers to HPV Molecular Transition</div>
+            <div class="il">
+              <div class="ii"><span class="ico">❌</span><span>High cost per test</span></div>
+              <div class="ii"><span class="ico">❌</span><span>Supply chain / procurement challenges</span></div>
+              <div class="ii"><span class="ico">❌</span><span>Sample transportation constraints</span></div>
+              <div class="ii"><span class="ico">❌</span><span>Competing health priorities</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Expected Volume Changes on Shared Platforms</div>
+            <div class="hw">
+              <div class="hg">
+                <div class="hh">
+                  <div class="hsp"></div>
+                  <div class="hhc">Direction</div>
+                  <div class="hhc">Magnitude</div>
+                </div>
+                <div class="hr2">
+                  <div class="hrl">HIV Viral Load</div>
+                  <div class="hc hc-hi">Increase</div>
+                  <div class="hc hc-mid">10–25%</div>
+                </div>
+                <div class="hr2">
+                  <div class="hrl">Early Infant Diagnosis</div>
+                  <div class="hc hc-hi">Increase</div>
+                  <div class="hc hc-mid">10–25%</div>
+                </div>
+                <div class="hr2">
+                  <div class="hrl">Tuberculosis (TB)</div>
+                  <div class="hc hc-low">Decrease</div>
+                  <div class="hc hc-low">&lt;10%</div>
+                </div>
+                <div class="hr2">
+                  <div class="hrl">HPV Molecular Testing</div>
+                  <div class="hc hc-top">⬆ Increase</div>
+                  <div class="hc hc-none">Via new PoC</div>
+                </div>
+                <div class="hr2">
+                  <div class="hrl">Hepatitis B / C</div>
+                  <div class="hc hc-hi">Increase</div>
+                  <div class="hc hc-none">—</div>
+                </div>
+              </div>
+            </div>
+            <div style="margin-top:12px;font-size:11.5px;color:var(--muted);line-height:1.5">TB volume decrease frees
+              some shared capacity. HPV scale-up driven primarily by new PoC infrastructure, not existing platform
+              reallocation.</div>
+            <div class="alert t" style="margin-top:12px"><span>ℹ️</span><span>Additional investments required to
+                increase HPV molecular testing: <strong>Yes — confirmed</strong>.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SECTION 4: DATA MANAGEMENT
+══════════════════════════════════════════ -->
+    <div class="panel" id="panel-data">
+      <div class="sec-hd">
+        <div>
+          <div class="sec-title">Data Management</div>
+          <div class="sec-sub">Patient data storage, sample-to-patient linkage, result notification workflows, and
+            turnaround times by screening method</div>
+        </div>
+        <div class="sec-badge" id="bdm">Zambia · 1 Respondent</div>
+      </div>
+      <!-- ZMB -->
+      <div class="czmb">
+        <div class="narrative mb24">Zambia's data management system is <strong>hybrid — combining paper records with
+            electronic tools</strong>. Sub-national digital systems exist, but full HMIS integration for HPV is
+          incomplete. The critical bottleneck: <strong>HPV samples use manual labelling</strong> (vs. barcodes for HIV
+          viral load), creating patient-linkage risk and turnaround delays at scale.</div>
+        <div class="g3 mb24">
+          <div class="card">
+            <div class="ctitle">Data Storage &amp; Centralisation</div>
+            <div class="il">
+              <div class="ii"><span class="ico">🗄️</span><span><strong>Storage mode:</strong> Hybrid — paper +
+                  electronic</span></div>
+              <div class="ii"><span class="ico">🌐</span><span><strong>Centralised system:</strong> Sub-national
+                  (regional/district)</span></div>
+              <div class="ii"><span class="ico">📓</span><span><strong>Screening tracking:</strong> Patient-held records
+                  (cards &amp; booklets)</span></div>
+              <div class="ii"><span class="ico">⚠️</span><span>No fully national centralised registry confirmed for
+                  HPV</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Sample-to-Patient Linkage</div>
+            <div class="il mb16">
+              <div class="ii"><span class="ico">🔗</span><span><strong>HIV Viral Load:</strong> Barcodes — automated
+                  linkage</span></div>
+              <div class="ii"><span class="ico">🏷️</span><span><strong>HPV Testing:</strong> Manual labelling —
+                  error-prone</span></div>
+            </div>
+            <div class="alert a"><span>⚠️</span><span><strong>Two-tier system risk:</strong> Manual HPV labelling vs.
+                barcoded HIV creates consistency gaps as HPV volume scales.</span></div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Result Notification &amp; Next Steps</div>
+            <div class="il">
+              <div class="ii"><span class="ico">📞</span><span><strong>Result notification:</strong> Phone call</span>
+              </div>
+              <div class="ii"><span class="ico">🏥</span><span><strong>HPV+ follow-up:</strong> In-person counselling at
+                  facility</span></div>
+            </div>
+            <hr>
+            <div class="ctitle" style="margin-top:0">Turnaround Times (TAT)</div>
+            <div class="blist">
+              <div class="brow">
+                <div class="blbl sm">HPV (High-throughput)</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:90%"><span>~2 weeks</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">HPV (POC)</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:30%"><span>48 hours</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">VIA</div>
+                <div class="btrack">
+                  <div class="bfill bg" style="width:5%"><span>&lt;1 hour</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Cytology (Pap)</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:90%"><span>~2 weeks</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="sc">
+            <div class="sico si-r">🚨</div>
+            <div>
+              <div class="slbl">Key Gap</div>
+              <div class="stxt"><strong>HPV barcode gap.</strong> Manual sample labelling for HPV vs. automated barcodes
+                for HIV viral load creates a two-speed system — risky as HPV scale-up accelerates.</div>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sico si-t">💡</div>
+            <div>
+              <div class="slbl">Opportunity</div>
+              <div class="stxt"><strong>POC cuts TAT by 90%.</strong> POC turnaround (48hrs) vs. high-throughput (2
+                weeks) underlines the value of decentralised PoC deployment for patient experience and linkage.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ZWE -->
+      <div class="czwe">
+        <div class="narrative am mb24">Zimbabwe's data management details were not collected in this survey wave — the
+          respondent (Deputy Director, Laboratory Services) focused on infrastructure and product sections. <strong>Data
+            system gaps represent a priority area for future diligence.</strong></div>
+        <div class="alert a" style="max-width:600px"><span>❓</span><span>Data management responses not submitted for
+            Zimbabwe in this wave. Follow-up required on HMIS integration, TAT by method, and result notification
+            workflows.</span></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SECTION 5: SELF-SAMPLING
+══════════════════════════════════════════ -->
+    <div class="panel" id="panel-self">
+      <div class="sec-hd">
+        <div>
+          <div class="sec-title">Self-Sampling</div>
+          <div class="sec-sub">Adoption status, roll-out timelines, infrastructure readiness, linkage-to-care
+            comparison, kit selection, and expected demand impact</div>
+        </div>
+        <div class="sec-badge" id="bss">Zambia · 2 Respondents</div>
+      </div>
+      <!-- ZMB -->
+      <div class="czmb">
+        <div class="narrative mb24">Zambia is <strong>ahead of the region</strong> — self-sampling is already active
+          (since 2021) and fully included in national guidelines. Both respondents confirm the <strong>Evalyn®
+            Brush</strong> as the product in use. Both expect self-sampling to unlock a <strong>≥50% increase in
+            screening demand</strong>. The major constraint is not policy — it's funding and supply chain readiness.
+        </div>
+        <div class="g4 mb24">
+          <div class="scard">
+            <div class="snum t">2021</div>
+            <div class="sunit">Rollout Year</div>
+            <div class="snote">Self-sampling already in national use</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">≥50%</div>
+            <div class="sunit">Expected Demand Lift</div>
+            <div class="snote">Both respondents aligned on impact</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">2/2</div>
+            <div class="sunit">Guidelines Included</div>
+            <div class="snote">Fully included in national CC guidelines</div>
+          </div>
+          <div class="scard">
+            <div class="snum a">Partial</div>
+            <div class="sunit">Infrastructure Ready</div>
+            <div class="snote">All dimensions need additional investment</div>
+          </div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Product in Use &amp; Access Points</div>
+            <div class="il mb16">
+              <div class="ii"><span class="ico">🧪</span><span><strong>Product:</strong> Evalyn® Brush (supply
+                  availability driver)</span></div>
+              <div class="ii"><span class="ico">✅</span><span>All-inclusive pricing (device + transport + data) would
+                  <strong>significantly</strong> unlock budget commitment — both respondents</span></div>
+            </div>
+            <div class="ctitle">Access Points</div>
+            <div class="blist">
+              <div class="brow">
+                <div class="blbl">Health facilities / clinics</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Community outreach / mobile</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Community health workers</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2 only</span></div>
+                </div>
+                <div class="bct">1/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Clinic dispense &amp; return</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2 only</span></div>
+                </div>
+                <div class="bct">1/2</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Linkage-to-Care Comparison</div>
+            <div class="hw mb16">
+              <div class="hg">
+                <div class="hh">
+                  <div class="hsp"></div>
+                  <div class="hhc">R1 (Dr. Mwate)</div>
+                  <div class="hhc">R2 (Dr. Kamfwa)</div>
+                </div>
+                <div class="hr2">
+                  <div class="hrl">Self-sampling linkage</div>
+                  <div class="hc hc-mid">50–69%</div>
+                  <div class="hc hc-top">≥90%</div>
+                </div>
+                <div class="hr2">
+                  <div class="hrl">Clinician-collected linkage</div>
+                  <div class="hc hc-mid">50–69%</div>
+                  <div class="hc hc-top">≥90%</div>
+                </div>
+                <div class="hr2">
+                  <div class="hrl">Difference between methods</div>
+                  <div class="hc hc-hi">Similar</div>
+                  <div class="hc hc-hi">Similar</div>
+                </div>
+              </div>
+            </div>
+            <div class="qb">Linkage to care is similar for both self-sampling and clinician-collected devices.<div
+                class="qattr">— Both Zambia respondents</div>
+            </div>
+          </div>
+        </div>
+        <div class="card mb24">
+          <div class="ctitle">Infrastructure Readiness Assessment</div>
+          <div class="blist">
+            <div class="brow">
+              <div class="blbl">Procurement of kits</div>
+              <div class="btrack">
+                <div class="bfill ba" style="width:65%"><span>Partially in place → needs investment</span></div>
+              </div>
+            </div>
+            <div class="brow">
+              <div class="blbl">Distribution to women</div>
+              <div class="btrack">
+                <div class="bfill ba" style="width:65%"><span>Partially in place → needs investment</span></div>
+              </div>
+            </div>
+            <div class="brow">
+              <div class="blbl">Sample return systems</div>
+              <div class="btrack">
+                <div class="bfill ba" style="width:65%"><span>Partially in place (R1) / Partially (R2)</span></div>
+              </div>
+            </div>
+            <div class="brow">
+              <div class="blbl">Sample transport to labs</div>
+              <div class="btrack">
+                <div class="bfill ba" style="width:65%"><span>Partially in place → needs investment</span></div>
+              </div>
+            </div>
+            <div class="brow">
+              <div class="blbl">Laboratory capacity</div>
+              <div class="btrack">
+                <div class="bfill ba" style="width:65%"><span>Partially in place → needs investment</span></div>
+              </div>
+            </div>
+            <div class="brow">
+              <div class="blbl">Data &amp; tracking systems</div>
+              <div class="btrack">
+                <div class="bfill bt" style="width:100%"><span>Already in place (R1) / Partially (R2)</span></div>
+              </div>
+            </div>
+            <div class="brow">
+              <div class="blbl">Training of HCWs</div>
+              <div class="btrack">
+                <div class="bfill ba" style="width:65%"><span>Partially in place → needs investment</span></div>
+              </div>
+            </div>
+            <div class="brow">
+              <div class="blbl">Community awareness</div>
+              <div class="btrack">
+                <div class="bfill ba" style="width:65%"><span>Partially in place → needs investment</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="sc">
+            <div class="sico si-g">✅</div>
+            <div>
+              <div class="slbl">Strength</div>
+              <div class="stxt"><strong>Policy is set.</strong> Self-sampling is fully in national guidelines and
+                already deployed since 2021 — Zambia leads the region in readiness.</div>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sico si-a">💡</div>
+            <div>
+              <div class="slbl">Commercial Signal</div>
+              <div class="stxt"><strong>All-inclusive pricing is the unlock.</strong> Both respondents say bundled
+                pricing (device + test + transport) would <em>significantly</em> improve government budget commitment.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ZWE -->
+      <div class="czwe">
+        <div class="narrative am mb24">Zimbabwe has <strong>not yet adopted self-sampling</strong> in active use. The
+          respondent (Deputy Director, Laboratory Services) did not complete the self-sampling section, and the care
+          pathway data confirms self-sampling is not in use.</div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Self-Sampling Status</div>
+            <div class="il">
+              <div class="ii"><span class="ico">❌</span><span>Self-sampling: <strong>Not in active use</strong></span>
+              </div>
+              <div class="ii"><span class="ico">❓</span><span>Guidelines inclusion: <strong>Not
+                    confirmed</strong></span></div>
+              <div class="ii"><span class="ico">❓</span><span>Rollout timeline: <strong>Not stated</strong></span></div>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sico si-r">🚨</div>
+            <div>
+              <div class="slbl">Gap</div>
+              <div class="stxt"><strong>Zero self-sampling in place.</strong> Zimbabwe's decentralisation strategy (134
+                PoC units) could naturally create the infrastructure for future self-sampling integration — but this is
+                not yet planned.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SECTION 6: PROCUREMENT
+══════════════════════════════════════════ -->
+    <div class="panel" id="panel-proc">
+      <div class="sec-hd">
+        <div>
+          <div class="sec-title">Procurement</div>
+          <div class="sec-sub">Purchasing channels, procurement authorities, historical test volumes by year and funder,
+            supplier selection criteria, and forecast trends</div>
+        </div>
+        <div class="sec-badge" id="bpc">Zambia · 1 Respondent</div>
+      </div>
+      <!-- ZMB -->
+      <div class="czmb">
+        <div class="narrative mb24">Zambia's HPV test procurement is <strong>primarily donor-funded</strong>, channelled
+          through PEPFAR and Global Fund frameworks. Government purchasing exists but is secondary. Procurement
+          authority sits with MoH, operating from a <strong>donor-approved supplier list</strong>. Annual HPV volumes
+          are in the range of <strong>50,001–100,000 tests</strong> (combined all methods). Both VIA/HPV methods
+          procured each year.</div>
+        <div class="g3 mb24">
+          <div class="card">
+            <div class="ctitle">Procurement Authority</div>
+            <div class="il">
+              <div class="ii"><span class="ico">🏛️</span><span><strong>Buyer:</strong> Ministry of Health (Zambia
+                  National Public Health Institute)</span></div>
+              <div class="ii"><span class="ico">📋</span><span><strong>Channel:</strong> Donor-approved supplier list
+                  (framework agreements)</span></div>
+              <div class="ii"><span class="ico">🌍</span><span><strong>Procurement type:</strong> Government + Donor /
+                  Mixed funding</span></div>
+              <div class="ii"><span class="ico">🔍</span><span><strong>Methods procured:</strong> HPV molecular &amp;
+                  VIA annually since 2021</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Annual Procurement Volume</div>
+            <div class="il mb12">
+              <div class="ii"><span class="ico">📊</span><span>Total tests purchased (all methods): <strong>50,001 –
+                    100,000 per year</strong></span></div>
+              <div class="ii"><span class="ico">📦</span><span>HPV molecular tests procured every year: 2021–2025</span>
+              </div>
+              <div class="ii"><span class="ico">🆕</span><span>Near-PoC molecular added: <strong>2025</strong></span>
+              </div>
+            </div>
+            <div class="alert t"><span>ℹ️</span><span>No specific per-year volume breakdown available; respondent
+                indicated volumes at aggregate range level.</span></div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Key Supplier Selection Criteria</div>
+            <div class="il">
+              <div class="ii"><span class="ico">💰</span><span>Price per test (all-in cost)</span></div>
+              <div class="ii"><span class="ico">🏅</span><span>Donor preference / mandate (approved list)</span></div>
+              <div class="ii"><span class="ico">🔬</span><span>Compatibility with existing lab equipment</span></div>
+              <div class="ii"><span class="ico">✅</span><span>Product quality &amp; WHO prequalification</span></div>
+              <div class="ii"><span class="ico">🛠️</span><span>After-sales service &amp; supplier reliability</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="ctitle">Funder Volume Ranges (Peak Year)</div>
+            <div class="blist">
+              <div class="brow">
+                <div class="blbl">Government (2021)</div>
+                <div class="btrack">
+                  <div class="bfill bk" style="width:15%"><span>&lt;10k</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Government (2022)</div>
+                <div class="btrack">
+                  <div class="bfill bk" style="width:15%"><span>&lt;10k</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Government (2023)</div>
+                <div class="btrack">
+                  <div class="bfill bk" style="width:15%"><span>&lt;10k</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Donor/Global (2023)</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:80%"><span>100k–250k</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Donor/Global (2024)</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:60%"><span>50k–100k</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Mixed Funding (2024)</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:40%"><span>10k–50k</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl">Mixed Funding (2025)</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:60%"><span>50k–100k</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Procurement Signals</div>
+            <div class="il">
+              <div class="ii"><span class="ico">📈</span><span><strong>Donor volumes peak in 2023</strong> and moderated
+                  in 2024 — trend to monitor given PEPFAR uncertainty</span></div>
+              <div class="ii"><span class="ico">🔁</span><span><strong>Mixed funding growing</strong> in 2024–2025 —
+                  early sign of blended financing approach</span></div>
+              <div class="ii"><span class="ico">🆕</span><span><strong>PoC added to 2025 procurement</strong> — Near-PoC
+                  molecular testing appears for first time</span></div>
+              <div class="ii"><span class="ico">🏛️</span><span>Government volumes remain small but consistent —
+                  domestic budget is not yet the primary driver</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ZWE -->
+      <div class="czwe">
+        <div class="narrative am mb24">Zimbabwe's procurement is driven by the <strong>Ministry of Health</strong> in
+          partnership with PEPFAR and Global Fund. The respondent (Procurement Lead, GHSC-PSM Zimbabwe) confirms HPV
+          molecular testing has been procured every year 2021–2025, with <strong>Near-PoC added in 2025</strong>. Annual
+          volumes are in the <strong>50,001–100,000 range</strong>.</div>
+        <div class="g3 mb24">
+          <div class="card">
+            <div class="ctitle">Procurement Authority</div>
+            <div class="il">
+              <div class="ii"><span class="ico">🏛️</span><span><strong>Buyer:</strong> MOH Zimbabwe (GHSC-PSM as
+                  implementing partner)</span></div>
+              <div class="ii"><span class="ico">📋</span><span><strong>Channel:</strong> Framework agreements /
+                  donor-mandated lists</span></div>
+              <div class="ii"><span class="ico">🌍</span><span><strong>Funders:</strong> PEPFAR, GFATM, UNITAID, USAID
+                  (non-PEPFAR)</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Annual Procurement Volume</div>
+            <div class="il">
+              <div class="ii"><span class="ico">📊</span><span>Total tests: <strong>50,001–100,000 per year</strong>
+                  (combined)</span></div>
+              <div class="ii"><span class="ico">📦</span><span>HPV molecular procured: 2021–2025 (every year)</span>
+              </div>
+              <div class="ii"><span class="ico">🆕</span><span>Near-PoC added: <strong>2025</strong></span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Key Supplier Selection Criteria</div>
+            <div class="il">
+              <div class="ii"><span class="ico">💰</span><span>Price per test (all-in cost)</span></div>
+              <div class="ii"><span class="ico">🏅</span><span>Product quality &amp; WHO prequalification</span></div>
+              <div class="ii"><span class="ico">🤝</span><span>Supplier reliability &amp; track record</span></div>
+              <div class="ii"><span class="ico">🛠️</span><span>After-sales service &amp; technical support</span></div>
+              <div class="ii"><span class="ico">🚛</span><span>Supply chain security &amp; guarantee of supply</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SECTION 7: DONOR FINANCING
+══════════════════════════════════════════ -->
+    <div class="panel" id="panel-donor">
+      <div class="sec-hd">
+        <div>
+          <div class="sec-title">Donor Financing</div>
+          <div class="sec-sub">Active donors, funding purpose, historical funding levels, future trends, PEPFAR risk
+            exposure, and supplier selection criteria</div>
+        </div>
+        <div class="sec-badge" id="bdf">Zambia · 1 Respondent</div>
+      </div>
+      <!-- ZMB -->
+      <div class="czmb">
+        <div class="narrative mb24">Zambia's HPV test financing is <strong>donor-dominated</strong>: PEPFAR, the Global
+          Fund, and UNITAID are the three active donors. The Global Fund has historically provided <strong>$100K–$500K
+            per year</strong>. The <strong>expected funding trend is a moderate increase</strong> — but the role of
+          Global Fund and PEPFAR is narrowing toward <strong>HIV+ women only</strong>, creating a population coverage
+          gap. Supplier selection is primarily price-driven within donor-approved lists.</div>
+        <div class="g4 mb24">
+          <div class="scard">
+            <div class="snum t">3</div>
+            <div class="sunit">Active Donors</div>
+            <div class="snote">PEPFAR · Global Fund · UNITAID</div>
+          </div>
+          <div class="scard">
+            <div class="snum a">$100K–$500K</div>
+            <div class="sunit">GFATM Annual (Historical)</div>
+            <div class="snote">Per year, per GFATM grant cycle</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">Moderate ↑</div>
+            <div class="sunit">Expected Trend</div>
+            <div class="snote">Overall donor funding outlook</div>
+          </div>
+          <div class="scard">
+            <div class="snum a">HIV+</div>
+            <div class="sunit">PEPFAR/GFATM Scope</div>
+            <div class="snote">Funding limited to HIV+ women screening only</div>
+          </div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Active Donors &amp; Funding Purpose</div>
+            <table class="tbl">
+              <tr>
+                <th>Donor</th>
+                <th>Status</th>
+                <th>Primary Purpose</th>
+                <th>Future Plans</th>
+              </tr>
+              <tr>
+                <td class="q">PEPFAR</td>
+                <td><span class="pill py">Active</span></td>
+                <td>Test Kits / Assays</td>
+                <td><span class="pill pp">Not sure</span></td>
+              </tr>
+              <tr>
+                <td class="q">Global Fund (GFATM)</td>
+                <td><span class="pill py">Active</span></td>
+                <td>Test Kits / Assays</td>
+                <td><span class="pill pt">Committed</span></td>
+              </tr>
+              <tr>
+                <td class="q">UNITAID</td>
+                <td><span class="pill py">Active</span></td>
+                <td>Test Kits / Assays</td>
+                <td><span class="pill pp">In Discussion</span></td>
+              </tr>
+              <tr>
+                <td class="q">Gates Foundation</td>
+                <td><span class="pill pna">Not Active</span></td>
+                <td>—</td>
+                <td><span class="pill pn">No funding expected</span></td>
+              </tr>
+              <tr>
+                <td class="q">USAID (non-PEPFAR)</td>
+                <td><span class="pill pna">Unknown</span></td>
+                <td>—</td>
+                <td><span class="pill pp">Not sure</span></td>
+              </tr>
+            </table>
+          </div>
+          <div class="card">
+            <div class="ctitle">Sustainability &amp; Risk</div>
+            <div class="il mb16">
+              <div class="ii"><span class="ico">⚠️</span><span><strong>Biggest barrier:</strong> Competition with other
+                  health priorities (HIV, malaria)</span></div>
+              <div class="ii"><span class="ico">🎯</span><span><strong>PEPFAR/GFATM scope narrowing:</strong> Funding
+                  limited to HIV+ women only — general population gap</span></div>
+              <div class="ii"><span class="ico">🔑</span><span><strong>Decision authority:</strong> Country government
+                  selects from donor-approved list</span></div>
+            </div>
+            <div class="ctitle">Supplier Selection Criteria</div>
+            <div class="il">
+              <div class="ii"><span class="ico">💰</span><span>Price per test (all-in cost)</span></div>
+              <div class="ii"><span class="ico">📋</span><span>Donor preference / mandate alignment</span></div>
+              <div class="ii"><span class="ico">🔬</span><span>Compatibility with existing lab equipment</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ZWE -->
+      <div class="czwe">
+        <div class="narrative am mb24">Zimbabwe's donor landscape includes <strong>PEPFAR, GFATM, UNITAID, and
+            USAID</strong>. The funding outlook is described as <strong>highly volatile and unpredictable</strong>. A
+          critical risk: if PEPFAR funding is significantly reduced, the respondent forecasts a <strong>severe reduction
+            in national screening coverage</strong>. A multi-year domestic transition plan is confirmed.</div>
+        <div class="g4 mb24">
+          <div class="scard">
+            <div class="snum a">4</div>
+            <div class="sunit">Active Donors</div>
+            <div class="snote">PEPFAR · GFATM · UNITAID · USAID</div>
+          </div>
+          <div class="scard">
+            <div class="snum r">Volatile</div>
+            <div class="sunit">Funding Outlook</div>
+            <div class="snote">Unknown / highly unpredictable (3yr horizon)</div>
+          </div>
+          <div class="scard">
+            <div class="snum a">Severe</div>
+            <div class="sunit">PEPFAR Cut Impact</div>
+            <div class="snote">Would severely reduce national screening coverage</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">Yes</div>
+            <div class="sunit">Transition Plan</div>
+            <div class="snote">Multi-year plan to increase domestic funding</div>
+          </div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Donor Status &amp; Future Plans</div>
+            <table class="tbl">
+              <tr>
+                <th>Donor</th>
+                <th>Status</th>
+                <th>Purpose</th>
+                <th>Future Plans</th>
+              </tr>
+              <tr>
+                <td class="q">PEPFAR</td>
+                <td><span class="pill py">Active</span></td>
+                <td>Test Kits / Assays</td>
+                <td><span class="pill pn">No future expected</span></td>
+              </tr>
+              <tr>
+                <td class="q">Global Fund (GFATM)</td>
+                <td><span class="pill py">Active</span></td>
+                <td>Test Kits / Assays</td>
+                <td><span class="pill pp">Not sure</span></td>
+              </tr>
+              <tr>
+                <td class="q">UNITAID</td>
+                <td><span class="pill py">Active</span></td>
+                <td>Test Kits / Assays</td>
+                <td><span class="pill pp">Not sure</span></td>
+              </tr>
+              <tr>
+                <td class="q">USAID (non-PEPFAR)</td>
+                <td><span class="pill py">Active</span></td>
+                <td>Test Kits / Assays</td>
+                <td><span class="pill pn">No future expected</span></td>
+              </tr>
+            </table>
+          </div>
+          <div class="card">
+            <div class="ctitle">Risk &amp; Sustainability</div>
+            <div class="alert r mb16"><span>🚨</span><span><strong>PEPFAR reduction = severe national coverage
+                  loss.</strong> No alternative donors being actively pursued — transition plan is domestic funding, not
+                donor diversification.</span></div>
+            <div class="il">
+              <div class="ii"><span class="ico">🎯</span><span><strong>PEPFAR/GFATM future role:</strong> Uncertain /
+                  depends on grant applications</span></div>
+              <div class="ii"><span class="ico">🏛️</span><span><strong>Transition strategy:</strong> Multi-year plan to
+                  scale domestic government funding</span></div>
+            </div>
+            <div class="ctitle" style="margin-top:14px">Supplier Selection Priorities</div>
+            <div class="il">
+              <div class="ii"><span class="ico">💰</span><span>Price per test · Quality / WHO prequalification</span>
+              </div>
+              <div class="ii"><span class="ico">🛠️</span><span>After-sales service · Supply chain security · Supplier
+                  track record</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SECTION 8: ADVOCACY & AWARENESS
+══════════════════════════════════════════ -->
+    <div class="panel" id="panel-adv">
+      <div class="sec-hd">
+        <div>
+          <div class="sec-title">Advocacy &amp; Awareness</div>
+          <div class="sec-sub">Barriers to scale, key stakeholders, funding sources, active initiatives, target
+            populations, and future funding outlook</div>
+        </div>
+        <div class="sec-badge" id="bav">Zambia · 2 Respondents</div>
+      </div>
+      <!-- ZMB -->
+      <div class="czmb">
+        <div class="narrative mb24">Advocacy and awareness are confirmed barriers to cervical cancer screening scale-up
+          in Zambia. <strong>Two organisations</strong> — CIDRZ/MoH (clinician-led) and Teal Sisters (civil society) —
+          provide complementary perspectives. Both confirm <strong>ongoing initiatives</strong>, donor and NGO funding,
+          and a wide stakeholder coalition. The funding outlook diverges: one respondent expects a decrease; the other
+          expects an increase.</div>
+        <div class="g4 mb24">
+          <div class="scard">
+            <div class="snum t">2/2</div>
+            <div class="sunit">Advocacy is a Barrier</div>
+            <div class="snote">Both respondents confirmed</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">2/2</div>
+            <div class="sunit">Ongoing Initiatives</div>
+            <div class="snote">Active campaigns confirmed</div>
+          </div>
+          <div class="scard">
+            <div class="snum a">Mixed</div>
+            <div class="sunit">Future Funding Outlook</div>
+            <div class="snote">R1: Decrease · R2: Increase</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">8+</div>
+            <div class="sunit">Target Groups</div>
+            <div class="snote">From general public to policymakers</div>
+          </div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Key Advocacy Challenges</div>
+            <div class="blist">
+              <div class="brow">
+                <div class="blbl sm">Low public awareness</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Funding constraints</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both respondents</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Limited HCW awareness of HPV testing</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2 (Teal Sisters)</span></div>
+                </div>
+                <div class="bct">1/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Cultural / social stigma</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2 only</span></div>
+                </div>
+                <div class="bct">1/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Weak political commitment</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2 only</span></div>
+                </div>
+                <div class="bct">1/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Weak stakeholder coordination</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2 only</span></div>
+                </div>
+                <div class="bct">1/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Competing health priorities</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2 only</span></div>
+                </div>
+                <div class="bct">1/2</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Key Stakeholders</div>
+            <div class="blist mb16">
+              <div class="brow">
+                <div class="blbl sm">Ministry of Health</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">National Cancer Control Program</div>
+                <div class="btrack">
+                  <div class="bfill bt" style="width:100%"><span>Both</span></div>
+                </div>
+                <div class="bct">2/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">International Donors</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2 (Teal Sisters)</span></div>
+                </div>
+                <div class="bct">1/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">NGOs / Civil Society</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2</span></div>
+                </div>
+                <div class="bct">1/2</div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Community-based organisations</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:50%"><span>R2</span></div>
+                </div>
+                <div class="bct">1/2</div>
+              </div>
+            </div>
+            <div class="ctitle">Organisations Active in Zambia</div>
+            <div class="il">
+              <div class="ii"><span class="ico">🏛️</span><span>MOH · CIDRZ · Teal Sisters · CHAI</span></div>
+              <div class="ii"><span class="ico">🌍</span><span>Together for Health · African Cervical Health Alliance ·
+                  IGS</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card mb24">
+          <div class="ctitle">Initiative Goals &amp; Funding Sources</div>
+          <div class="g2">
+            <div class="il">
+              <div class="ii"><span class="ico">✅</span><span>Increase public awareness of cervical cancer (both)</span>
+              </div>
+              <div class="ii"><span class="ico">✅</span><span>Increase screening uptake (both)</span></div>
+              <div class="ii"><span class="ico">✅</span><span>Improve healthcare worker knowledge (both)</span></div>
+              <div class="ii"><span class="ico">⬤</span><span>Promote HPV molecular testing specifically (R2)</span>
+              </div>
+              <div class="ii"><span class="ico">⬤</span><span>Reduce stigma &amp; misconceptions (R2)</span></div>
+              <div class="ii"><span class="ico">⬤</span><span>Influence national / sub-national policy (R2)</span></div>
+            </div>
+            <div class="il">
+              <div class="ii"><span class="ico">💰</span><span><strong>R1 funding:</strong> Donor / grant funding + NGO
+                  / foundation</span></div>
+              <div class="ii"><span class="ico">💰</span><span><strong>R2 funding:</strong> Donor / grant funding + NGO
+                  / foundation</span></div>
+              <div class="ii"><span class="ico">🎯</span><span><strong>Target groups:</strong> General population, women
+                  of screening age, adolescents, HCWs, policymakers, community &amp; religious leaders, media</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ZWE -->
+      <div class="czwe">
+        <div class="narrative am mb24">Zimbabwe's advocacy landscape is led by <strong>Talk Cancer Zim Trust</strong>
+          (Founder/CEO respondent). Advocacy is confirmed as a barrier. Key challenges include <strong>fragmented
+            messaging, limited data to support advocacy, and funding constraints</strong>. Funding is primarily
+          out-of-pocket and community contributions — limited formal donor support.</div>
+        <div class="g4 mb24">
+          <div class="scard">
+            <div class="snum t">1/1</div>
+            <div class="sunit">Advocacy is a Barrier</div>
+            <div class="snote">Confirmed by Zimbabwe respondent</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">1/1</div>
+            <div class="sunit">Ongoing Initiatives</div>
+            <div class="snote">Active campaigns in place</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">↑</div>
+            <div class="sunit">Future Funding Outlook</div>
+            <div class="snote">Expects increase in advocacy funding</div>
+          </div>
+          <div class="scard">
+            <div class="snum r">Low</div>
+            <div class="sunit">Formal Donor Support</div>
+            <div class="snote">Primarily out-of-pocket / community-funded</div>
+          </div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Advocacy Challenges (Zimbabwe)</div>
+            <div class="blist">
+              <div class="brow">
+                <div class="blbl sm">Low public awareness</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:100%"><span>Confirmed</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Limited HCW awareness of HPV testing</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:100%"><span>Confirmed</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Insufficient advocacy funding</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:100%"><span>Confirmed</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Fragmented / uncoordinated messaging</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:100%"><span>Confirmed</span></div>
+                </div>
+              </div>
+              <div class="brow">
+                <div class="blbl sm">Limited data to support advocacy</div>
+                <div class="btrack">
+                  <div class="bfill ba" style="width:100%"><span>Confirmed</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Initiative Goals &amp; Organisations</div>
+            <div class="il mb16">
+              <div class="ii"><span class="ico">✅</span><span>Increase public awareness of cervical cancer</span></div>
+              <div class="ii"><span class="ico">✅</span><span>Increase screening uptake</span></div>
+              <div class="ii"><span class="ico">✅</span><span>Promote HPV molecular testing specifically</span></div>
+              <div class="ii"><span class="ico">✅</span><span>Reduce stigma on vaccination</span></div>
+              <div class="ii"><span class="ico">✅</span><span>Improve HCW knowledge and training</span></div>
+            </div>
+            <div class="ctitle">Active Organisations</div>
+            <div class="il">
+              <div class="ii"><span class="ico">🏛️</span><span>Talk Cancer Zim Trust · MoH · NCCP</span></div>
+              <div class="ii"><span class="ico">🌍</span><span>WHO / UN agencies · NGOs / CSOs · Academic
+                  institutions</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+     SECTION 9: PIPELINE PRODUCTS
+══════════════════════════════════════════ -->
+    <div class="panel" id="panel-pipeline">
+      <div class="sec-hd">
+        <div>
+          <div class="sec-title">Pipeline Products</div>
+          <div class="sec-sub">Awareness and interest in emerging HPV screening technologies, adoption drivers, expected
+            use cases, barriers, and active pilots</div>
+        </div>
+        <div class="sec-badge" id="bpp">Zimbabwe · 1 Respondent</div>
+      </div>
+      <!-- ZMB -->
+      <div class="czmb">
+        <div class="narrative mb24">Pipeline product data was not collected from Zambia respondents in this survey wave.
+          The section below reflects Zimbabwe's authoritative laboratory perspective as proxy for the regional signal.
+        </div>
+        <div class="alert a" style="max-width:600px"><span>❓</span><span>No Zambia respondents completed the Pipeline
+            Products section. Follow-up recommended with Dr. Kamfwa (National Coordinator) and Dr. Mwate (Clinician) to
+            capture Zambia's PoC interest level.</span></div>
+      </div>
+      <!-- ZWE -->
+      <div class="czwe">
+        <div class="narrative am mb24">Zimbabwe's Deputy Director of Laboratory Services demonstrates <strong>high,
+            action-oriented awareness</strong> of near-PoC molecular testing. The country has moved beyond interest — it
+          has <strong>already procured 109 PlusLife devices</strong> for national deployment. The primary driver is cost
+          and decentralisation potential. The primary barrier is infrastructure and training overhead.</div>
+        <div class="g4 mb24">
+          <div class="scard">
+            <div class="snum t">High</div>
+            <div class="sunit">Awareness Level</div>
+            <div class="snote">Knowledgeable: use case + limitations understood</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">High</div>
+            <div class="sunit">Priority Level</div>
+            <div class="snote">Planning / active steps to introduce nPoC</div>
+          </div>
+          <div class="scard">
+            <div class="snum t">109</div>
+            <div class="sunit">PlusLife Units Procured</div>
+            <div class="snote">National deployment already underway</div>
+          </div>
+          <div class="scard">
+            <div class="snum a">Infra</div>
+            <div class="sunit">Top Barrier</div>
+            <div class="snote">Equipment, supply chains, staff training</div>
+          </div>
+        </div>
+        <div class="g2 mb24">
+          <div class="card">
+            <div class="ctitle">Interest &amp; Adoption Driver</div>
+            <div class="il mb16">
+              <div class="ii"><span class="ico">🎯</span><span><strong>Highest interest product:</strong>
+                  Near-Point-of-Care (nPoC) molecular testing</span></div>
+              <div class="ico">💰</span><span><strong>Primary driver:</strong> Lower cost + decentralisation
+                  possibilities</span></div>
+              <div class="ii"><span class="ico">🗺️</span><span><strong>Expected use model:</strong> Complement — Remote
+                  Area Strategy: PoC/nPoC used in underserved areas, lab-based testing continues in cities</span></div>
+            </div>
+            <div class="qb am">Lower cost, decentralization possibilities are the primary drivers. 109 PlusLife devices
+              already procured for national deployment.<div class="qattr">— Tanaka Sakubani, Dep. Director Lab Services,
+                Zimbabwe</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">Pilot &amp; Deployment Status</div>
+            <div class="il mb16">
+              <div class="ii"><span class="ico">✅</span><span><strong>Pilot status:</strong> Yes — currently
+                  ongoing</span></div>
+              <div class="ii"><span class="ico">📦</span><span><strong>Scale:</strong> 109 PlusLife devices procured for
+                  national rollout</span></div>
+              <div class="ii"><span class="ico">🔬</span><span><strong>Technology:</strong> PlusLife (PoC) + Sansure
+                  (×25 planned)</span></div>
+              <div class="ii"><span class="ico">🏗️</span><span><strong>Biggest barrier:</strong> Infrastructure &amp;
+                  training — new equipment, supply chains, and staff capacity</span></div>
+            </div>
+            <div class="alert t"><span>ℹ️</span><span>This deployment is part of the broader 134-unit PoC
+                decentralisation programme noted in the Product Information section (Sansure ×25 + PlusLife
+                ×109).</span></div>
+          </div>
+        </div>
+        <div class="g3">
+          <div class="sc">
+            <div class="sico si-g">✅</div>
+            <div>
+              <div class="slbl">Signal</div>
+              <div class="stxt"><strong>Beyond pilot stage.</strong> 109 units already procured — this is not interest,
+                it's procurement reality. Near-PoC is embedded in Zimbabwe's national decentralisation strategy.</div>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sico si-a">⚠️</div>
+            <div>
+              <div class="slbl">Barrier</div>
+              <div class="stxt"><strong>Infrastructure &amp; training cost.</strong> The additional burden of new supply
+                chains and staff education is the key friction point for broader scope of adoption.</div>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sico si-t">💡</div>
+            <div>
+              <div class="slbl">Market Opportunity</div>
+              <div class="stxt"><strong>Complement model confirmed.</strong> Remote-area PoC + central high-throughput
+                is the stated approach — a clear dual-track market entry path for suppliers.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /wrap -->
+
+  <script>
+    // State
+    var activeCountry = 'zmb';
+    var activeTab = 'overview';
+
+    // Badge text per tab per country
+    var badges = {
+      overview: { zmb: 'Zambia · 2 Respondents', zwe: 'Zimbabwe · 1 Respondent' },
+      pathway: { zmb: 'Zambia · 2 Respondents', zwe: 'Zimbabwe · 1 Respondent' },
+      strategy: { zmb: 'Zambia · 2 Respondents', zwe: 'Zimbabwe · 1 Respondent' },
+      product: { zmb: 'Zambia · 1 Respondent', zwe: 'Zimbabwe · 1 Respondent' },
+      data: { zmb: 'Zambia · 1 Respondent', zwe: 'Zimbabwe · No Data' },
+      self: { zmb: 'Zambia · 2 Respondents', zwe: 'Zimbabwe · No Data' },
+      proc: { zmb: 'Zambia · 1 Respondent', zwe: 'Zimbabwe · 1 Respondent' },
+      donor: { zmb: 'Zambia · 1 Respondent', zwe: 'Zimbabwe · 1 Respondent' },
+      adv: { zmb: 'Zambia · 2 Respondents', zwe: 'Zimbabwe · 1 Respondent' },
+      pipeline: { zmb: 'Zambia · No Data', zwe: 'Zimbabwe · 1 Respondent' },
+    };
+    var badgeIds = {
+      overview: 'bov', pathway: 'bpw', strategy: 'bst', product: 'bpr',
+      data: 'bdm', self: 'bss', proc: 'bpc', donor: 'bdf', adv: 'bav', pipeline: 'bpp'
+    };
+
+    function setCountry(code) {
+      activeCountry = code;
+      document.body.className = 'country-' + code;
+      document.getElementById('btn-zmb').className = 'cbtn' + (code === 'zmb' ? ' czmb' : '');
+      document.getElementById('btn-zwe').className = 'cbtn' + (code === 'zwe' ? ' czwe' : '');
+      // update all visible badges
+      Object.keys(badgeIds).forEach(function (tab) {
+        var el = document.getElementById(badgeIds[tab]);
+        if (el && badges[tab]) el.textContent = badges[tab][code] || '';
+      });
+    }
+
+    function showTab(id) {
+      document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active') });
+      document.querySelectorAll('.stab').forEach(function (b) { b.classList.remove('active') });
+      var p = document.getElementById('panel-' + id);
+      var b = document.getElementById('stab-' + id);
+      if (p) p.classList.add('active');
+      if (b) b.classList.add('active');
+      activeTab = id;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Init
+    setCountry('zmb');
+  </script>
+</body>
+
+</html>
